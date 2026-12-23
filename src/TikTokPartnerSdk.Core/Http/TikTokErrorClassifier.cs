@@ -31,7 +31,13 @@ public static class TikTokErrorClassifier
             return TikTokErrorCategory.RateLimit;
         }
 
-        if (code >= 500000)
+        if (code >= 500000
+            || text.Contains("internal", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("system error", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("timeout", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("unavailable", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("busy", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("try again", StringComparison.OrdinalIgnoreCase))
         {
             return TikTokErrorCategory.Transient;
         }
@@ -50,6 +56,7 @@ public static class TikTokErrorClassifier
         {
             HttpStatusCode.Unauthorized => TikTokErrorCategory.Authentication,
             HttpStatusCode.Forbidden => TikTokErrorCategory.Authorization,
+            HttpStatusCode.RequestTimeout => TikTokErrorCategory.Transient,
             HttpStatusCode.TooManyRequests => TikTokErrorCategory.RateLimit,
             >= HttpStatusCode.InternalServerError => TikTokErrorCategory.Transient,
             >= HttpStatusCode.BadRequest => TikTokErrorCategory.Validation,
